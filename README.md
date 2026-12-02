@@ -33,6 +33,7 @@
 | [docs/TESTING.md](docs/TESTING.md) | Стратегия тестирования |
 | [docs/SECURITY.md](docs/SECURITY.md) · [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) | Безопасность и модель угроз |
 | [docs/ML_DOCUMENTATION.md](docs/ML_DOCUMENTATION.md) | ML-исследование |
+| [tools/repair-estimate](tools/repair-estimate) | Локальный калькулятор ремонта с примерами входных данных |
 | [docs/RESEARCH.md](docs/RESEARCH.md) | Аналоги, методика эксперимента, источники |
 | [docs/THESIS_NOTES.md](docs/THESIS_NOTES.md) | Материалы для РПЗ и диплома |
 

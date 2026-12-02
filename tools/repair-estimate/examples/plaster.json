@@ -1,0 +1,20 @@
+{
+  "scenario": "plaster",
+  "city": "Воронеж",
+  "as_of": "2026-12-02",
+  "labor_offer": "pilot-plaster",
+  "material_offer": "pilot-materials",
+  "measurements": {
+    "width_mm": 200,
+    "height_mm": 160,
+    "depth_mm": 5,
+    "finish_area_m2": 1,
+    "filler_kg_per_m2_mm": 1,
+    "paint_coats": 1
+  },
+  "supplies": {
+    "filler": {"capacity": 5},
+    "primer": {"capacity": 8, "available": 1},
+    "paint": {"capacity": 6, "available": 1}
+  }
+}
