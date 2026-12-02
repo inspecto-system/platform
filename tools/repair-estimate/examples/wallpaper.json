@@ -1,0 +1,18 @@
+{
+  "scenario": "wallpaper_wall",
+  "city": "Казань",
+  "as_of": "2026-12-02",
+  "labor_offer": "pilot-wallpaper",
+  "material_offer": "pilot-materials",
+  "measurements": {
+    "width_mm": 4000,
+    "height_mm": 2500,
+    "roll_width_mm": 1060,
+    "roll_length_mm": 10000,
+    "trim_mm": 100,
+    "repeat_mm": 640
+  },
+  "supplies": {
+    "glue": {"capacity": 25}
+  }
+}
