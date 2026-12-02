@@ -42,13 +42,13 @@ class EstimateCliTest(unittest.TestCase):
         self.assertEqual(result["materials"][0]["quantity"], "1")
         self.assertEqual(result["materials"][1]["status"], "in_stock")
         self.assertEqual(result["subtotal_breakdown"]["low"]["labor"], "1500.00")
-        self.assertEqual(result["total"], {"low": "1814.00", "high": "1840.00"})
+        self.assertEqual(result["total"], {"low": "1830.00", "high": "1840.00"})
 
     def test_wallpaper_pattern_requires_two_rolls_and_one_pack_of_glue(self):
         result = self.run_estimate("wallpaper")
         self.assertEqual(result["materials"][0]["needed"], "4")
         self.assertEqual([line["quantity"] for line in result["materials"]], ["2", "1"])
-        self.assertEqual(result["total"], {"low": "8703.00", "high": "8703.00"})
+        self.assertEqual(result["total"], {"low": "8959.00", "high": "8959.00"})
 
     def test_one_panel_can_use_existing_compatible_stock(self):
         def change(request):
@@ -58,7 +58,7 @@ class EstimateCliTest(unittest.TestCase):
 
         result = self.run_estimate("wallpaper", change)
         self.assertEqual(result["materials"][0]["status"], "in_stock")
-        self.assertEqual(result["total"], {"low": "1466.00", "high": "1466.00"})
+        self.assertEqual(result["total"], {"low": "1206.00", "high": "1206.00"})
 
     def test_missing_price_does_not_use_a_different_offer(self):
         def change(rows):
@@ -67,7 +67,7 @@ class EstimateCliTest(unittest.TestCase):
         result = self.run_estimate("wallpaper", change_prices=change)
         self.assertEqual(result["status"], "incomplete")
         self.assertEqual(result["missing"], ["glue"])
-        self.assertEqual(result["priced_subtotal"], {"low": "8350.00", "high": "8350.00"})
+        self.assertEqual(result["priced_subtotal"], {"low": "8760.00", "high": "8760.00"})
         self.assertIsNone(result["total"])
 
     def test_expired_price_and_wrong_unit_are_excluded(self):

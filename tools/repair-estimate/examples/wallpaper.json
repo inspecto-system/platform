@@ -1,6 +1,6 @@
 {
   "scenario": "wallpaper_wall",
-  "city": "Казань",
+  "city": "Воронеж",
   "as_of": "2026-12-02",
   "labor_offer": "pilot-wallpaper",
   "material_offer": "pilot-materials",
@@ -8,11 +8,12 @@
     "width_mm": 4000,
     "height_mm": 2500,
     "roll_width_mm": 1060,
-    "roll_length_mm": 10000,
+    "roll_length_mm": 10050,
     "trim_mm": 100,
-    "repeat_mm": 640
+    "repeat_mm": 640,
+    "cut_length_mm": 3200
   },
   "supplies": {
-    "glue": {"capacity": 25}
+    "glue": {"capacity": 36}
   }
 }

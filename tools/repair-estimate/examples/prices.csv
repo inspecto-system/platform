@@ -1,14 +1,14 @@
 city,offer,code,unit,low,high,source,observed_on,valid_until
-Казань,pilot-plaster,plaster_prepare,m2,12500,12500,Учебная ставка для проверки минимума заказа,2026-12-02,2026-12-02
-Казань,pilot-plaster,plaster_fill,m2,12500,12500,Учебная ставка для проверки минимума заказа,2026-12-02,2026-12-02
-Казань,pilot-plaster,plaster_finish,m2,300,300,Учебная ставка для проверки минимума заказа,2026-12-02,2026-12-02
-Казань,pilot-plaster,minimum_order,order,1500,1500,Учебный пример,2026-12-02,2026-12-02
-Казань,pilot-plaster,visit,visit,0,0,Учебный пример,2026-12-02,2026-12-02
-Казань,pilot-wallpaper,wallpaper_remove,m2,70,70,Учебный пример,2026-12-02,2026-12-02
-Казань,pilot-wallpaper,wallpaper_hang_plain,m2,250,250,Учебный пример,2026-12-02,2026-12-02
-Казань,pilot-wallpaper,wallpaper_hang_matched,m2,350,350,Учебный пример,2026-12-02,2026-12-02
-Казань,pilot-wallpaper,minimum_order,order,0,0,Учебный пример,2026-12-02,2026-12-02
-Казань,pilot-wallpaper,visit,visit,0,0,Учебный пример,2026-12-02,2026-12-02
-Казань,pilot-materials,filler,pack,314,340,Учебный пример за упаковку 5 кг,2026-12-02,2026-12-02
-Казань,pilot-materials,wallpaper,roll,2075,2075,Учебный пример за рулон,2026-12-02,2026-12-02
-Казань,pilot-materials,glue,pack,353,353,Учебный пример за упаковку,2026-12-02,2026-12-02
+Воронеж,pilot-plaster,plaster_prepare,m2,12500,12500,Учебная ставка для проверки минимума заказа,2026-12-02,2026-12-02
+Воронеж,pilot-plaster,plaster_fill,m2,12500,12500,Учебная ставка для проверки минимума заказа,2026-12-02,2026-12-02
+Воронеж,pilot-plaster,plaster_finish,m2,300,300,Учебная ставка для проверки минимума заказа,2026-12-02,2026-12-02
+Воронеж,pilot-plaster,minimum_order,order,1500,1500,Учебный пример,2026-12-02,2026-12-02
+Воронеж,pilot-plaster,visit,visit,0,0,Учебный пример,2026-12-02,2026-12-02
+Воронеж,pilot-wallpaper,wallpaper_remove,m2,70,70,https://voronezh.myguru.ru/price/,2026-12-02,2026-12-02
+Воронеж,pilot-wallpaper,wallpaper_hang_plain,m2,210,210,https://voronezh.myguru.ru/price/,2026-12-02,2026-12-02
+Воронеж,pilot-wallpaper,wallpaper_hang_matched,m2,310,310,https://voronezh.myguru.ru/price/,2026-12-02,2026-12-02
+Воронеж,pilot-wallpaper,minimum_order,order,0,0,Учебный пример,2026-12-02,2026-12-02
+Воронеж,pilot-wallpaper,visit,visit,0,0,Учебный пример,2026-12-02,2026-12-02
+Воронеж,pilot-materials,filler,pack,330,340,https://voronezh.tstn.ru/sukhie-smesi/shpaklevka/ | https://delsz.ru/voronezh/index/strojmaterialyi/stroitelnyie-smesi/shpaklevka/,2026-12-02,2026-12-02
+Воронеж,pilot-materials,wallpaper,roll,2480,2480,https://oboimir.ru/catalog/oboi-dlya-sten/wallpaper-palitra-72543-72/,2026-12-02,2026-12-02
+Воронеж,pilot-materials,glue,pack,199,199,https://voronezh.poryadok.ru/catalog/klei_dlya_oboev/106990/,2026-12-02,2026-12-02

@@ -11,7 +11,7 @@ $estimateDir = (Resolve-Path 'tools/repair-estimate').Path
 docker run --rm --pull never --network none --mount "type=bind,source=$estimateDir,target=/estimate,readonly" -w /estimate python:3.12-slim python -B estimate.py --prices examples/prices.csv --request examples/plaster.json
 ```
 
-Для переклейки стены укажи `--request examples/wallpaper.json`. Результат выводится в JSON. Контрольные итоги — 1 814–1 840 ₽ для штукатурки и 8 703 ₽ для обоев. Файлы в `examples/` содержат учебные ставки с датой расчёта 2026-12-02.
+Для переклейки стены укажи `--request examples/wallpaper.json`. Результат выводится в JSON. Контрольные итоги для Воронежа — 1 830–1 840 ₽ для штукатурки и 8 959 ₽ для обоев. Файлы в `examples/` содержат учебные ставки с датой расчёта 2026-12-02.
 
 ## Свой расчёт
 
