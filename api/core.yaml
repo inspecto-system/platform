@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
   title: Inspecto core-service API
-  version: 0.6.0
+  version: 0.7.0
   description: |
     Authentication, users, properties, rooms, dictionaries, inspections, checklists,
-    defects, observations, comparison, statistics and ML suggestions.
+    defects, observations, comparison, statistics, ML suggestions and preliminary repair estimates.
     External paths are served behind nginx under `/api/v1`; `/internal/v1/**` paths are not
     routed by nginx and accept only service tokens (ADR-007, ADR-013).
     Human-readable catalogue: docs/API_DOCUMENTATION.md.
@@ -1009,6 +1009,52 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/DefectStatusChange'
+        '401':
+          $ref: 'common.yaml#/components/responses/Unauthorized'
+        '404':
+          $ref: 'common.yaml#/components/responses/NotFound'
+
+  /defects/{defectId}/repair-estimate:
+    parameters:
+      - $ref: '#/components/parameters/DefectId'
+    post:
+      tags: [defects]
+      operationId: estimateDefectRepair
+      summary: Calculate a preliminary repair estimate for a defect
+      description: |
+        Requires access to the defect. Uses measurements confirmed by the caller and the server's
+        local price list for the selected city on the calculation date (Europe/Moscow).
+        `PLASTER` is available for a wall defect in the system category `SPALLING`.
+        `WALLPAPER_PANEL` and `WALLPAPER_WALL` require the system category `WALLPAPER` on a wall.
+        Returns an incomplete estimate when a required price is unavailable or expired.
+        Rates and material specifications come from one configured labor offer and one material list per city.
+        A wallpaper price is used only when the roll dimensions match the configured product.
+        The calculation does not modify the defect, the inspection or the price list.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepairEstimateRequest'
+            example:
+              scenario: PLASTER
+              city: Воронеж
+              widthMm: 200
+              heightMm: 160
+              depthMm: 5
+              finishAreaM2: 1
+              paintCoats: 1
+              primerStockCoverageM2: 1
+              paintStockCoverageM2: 1
+      responses:
+        '200':
+          description: A complete estimate or a subtotal with positions requiring a price.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepairEstimate'
+        '400':
+          $ref: 'common.yaml#/components/responses/BadRequest'
         '401':
           $ref: 'common.yaml#/components/responses/Unauthorized'
         '404':
@@ -2317,6 +2363,182 @@ components:
                 type: integer
               resolvedDefects:
                 type: integer
+
+    # ---------- Repair estimates ----------
+    RepairEstimateRequest:
+      oneOf:
+        - $ref: '#/components/schemas/PlasterRepairEstimateRequest'
+        - $ref: '#/components/schemas/WallpaperRepairEstimateRequest'
+    RepairEstimateScenario:
+      type: string
+      enum: [PLASTER, WALLPAPER_PANEL, WALLPAPER_WALL]
+    RepairEstimateCity:
+      type: string
+      minLength: 1
+      maxLength: 120
+      description: City name in the local price list. Case and outer whitespace are ignored.
+    RepairLengthMm:
+      type: integer
+      minimum: 1
+      maximum: 100000
+    RepairAllowanceMm:
+      type: integer
+      minimum: 0
+      maximum: 100000
+    RepairStock:
+      type: number
+      minimum: 0
+      maximum: 10000
+      default: 0
+    PlasterRepairEstimateRequest:
+      type: object
+      required: [scenario, city, widthMm, heightMm, depthMm, finishAreaM2, paintCoats]
+      additionalProperties: false
+      properties:
+        scenario:
+          type: string
+          const: PLASTER
+        city:
+          $ref: '#/components/schemas/RepairEstimateCity'
+        widthMm:
+          $ref: '#/components/schemas/RepairLengthMm'
+        heightMm:
+          $ref: '#/components/schemas/RepairLengthMm'
+        depthMm:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          description: Average depth to fill. The selected repair product must support this depth.
+        finishAreaM2:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 10000
+          description: Area to prime and repaint, at least the width multiplied by height of the area to fill.
+        paintCoats:
+          type: integer
+          minimum: 1
+          maximum: 10
+        fillerStockKg:
+          $ref: '#/components/schemas/RepairStock'
+        primerStockCoverageM2:
+          $ref: '#/components/schemas/RepairStock'
+        paintStockCoverageM2:
+          $ref: '#/components/schemas/RepairStock'
+    WallpaperRepairEstimateRequest:
+      type: object
+      required: [scenario, city, widthMm, heightMm, rollWidthMm, rollLengthMm]
+      additionalProperties: false
+      properties:
+        scenario:
+          type: string
+          enum: [WALLPAPER_PANEL, WALLPAPER_WALL]
+        city:
+          $ref: '#/components/schemas/RepairEstimateCity'
+        widthMm:
+          description: Width of the panel to replace or of the rectangular wall without openings.
+          $ref: '#/components/schemas/RepairLengthMm'
+        heightMm:
+          $ref: '#/components/schemas/RepairLengthMm'
+        rollWidthMm:
+          $ref: '#/components/schemas/RepairLengthMm'
+        rollLengthMm:
+          description: Length of the selected roll in millimeters, including any fractional meter.
+          $ref: '#/components/schemas/RepairLengthMm'
+        trimMm:
+          description: Total trim allowance for one panel. Defaults to zero.
+          $ref: '#/components/schemas/RepairAllowanceMm'
+        repeatMm:
+          description: Pattern repeat for a straight match. Use zero or omit it for no repeat.
+          $ref: '#/components/schemas/RepairAllowanceMm'
+        cutLengthMm:
+          description: Confirmed cut length, including trim and pattern allowance. Overrides automatic rounding by the pattern repeat and must be at least height plus trim.
+          $ref: '#/components/schemas/RepairLengthMm'
+        stockPanels:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          default: 0
+          description: Number of ready-to-use, matching panels already available.
+        glueStockCoverageM2:
+          $ref: '#/components/schemas/RepairStock'
+    RepairEstimateMoneyRange:
+      type: object
+      required: [low, high]
+      properties:
+        low:
+          type: string
+          pattern: '^[0-9]+\.[0-9]{2}$'
+          description: Lower amount in rubles, represented as a decimal string.
+        high:
+          type: string
+          pattern: '^[0-9]+\.[0-9]{2}$'
+          description: Upper amount in rubles, greater than or equal to low.
+    RepairEstimateLine:
+      type: object
+      required: [code, kind, status]
+      properties:
+        code:
+          type: string
+          enum: [PLASTER_PREPARE, PLASTER_FILL, PLASTER_FINISH, WALLPAPER_REMOVE, WALLPAPER_HANG_PLAIN, WALLPAPER_HANG_MATCHED, FILLER, PRIMER, PAINT, WALLPAPER, GLUE, MINIMUM_ORDER, VISIT]
+        kind:
+          type: string
+          enum: [LABOR, MATERIAL, MINIMUM, VISIT]
+        status:
+          type: string
+          enum: [PRICED, IN_STOCK, MISSING_PRICE, EXPIRED_PRICE, MISSING_PRODUCT_SPEC]
+        quantity:
+          type: number
+          minimum: 0
+          description: Billable quantity. Absent when product data needed to calculate it are missing.
+        unit:
+          type: string
+          enum: [M2, PACK, ROLL, ORDER, VISIT]
+        amount:
+          description: Line amount, present for priced items or items in stock. The minimum applies to the sum of labor, once per estimate.
+          $ref: '#/components/schemas/RepairEstimateMoneyRange'
+        source:
+          type: string
+          description: Source recorded in the local price list.
+        observedOn:
+          type: string
+          format: date
+        validUntil:
+          type: string
+          format: date
+    RepairEstimate:
+      type: object
+      required: [scenario, city, asOf, currency, status, lines, laborSubtotal, materialSubtotal, visitSubtotal, pricedSubtotal]
+      properties:
+        scenario:
+          $ref: '#/components/schemas/RepairEstimateScenario'
+        city:
+          $ref: '#/components/schemas/RepairEstimateCity'
+        asOf:
+          type: string
+          format: date
+        currency:
+          type: string
+          const: RUB
+        status:
+          type: string
+          enum: [COMPLETE, INCOMPLETE]
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/RepairEstimateLine'
+        laborSubtotal:
+          description: Sum of priced work, raised to the priced minimum order when it applies.
+          $ref: '#/components/schemas/RepairEstimateMoneyRange'
+        materialSubtotal:
+          $ref: '#/components/schemas/RepairEstimateMoneyRange'
+        visitSubtotal:
+          $ref: '#/components/schemas/RepairEstimateMoneyRange'
+        pricedSubtotal:
+          description: Sum of the available labor, material and visit amounts.
+          $ref: '#/components/schemas/RepairEstimateMoneyRange'
+        total:
+          description: Final range for this preliminary calculation, present only for COMPLETE estimates.
+          $ref: '#/components/schemas/RepairEstimateMoneyRange'
 
     # ---------- ML suggestions ----------
     SuggestionRequest:
