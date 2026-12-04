@@ -56,7 +56,15 @@ jobs:
         run: sh platform/deploy/e2e/run.sh
       # T-506: passive scan of the web app and the API through nginx; accepted alerts are in deploy/zap/rules.tsv.
       - name: OWASP ZAP baseline
+        id: zap
         run: sh platform/deploy/zap/baseline.sh
+      - name: ZAP alert details
+        if: failure() && steps.zap.conclusion == 'failure'
+        run: |
+          for report in platform/deploy/zap/out/*.json; do
+            [ -f "$report" ] || continue
+            jq -r '.site[].alerts[] | select((.riskcode | tonumber) > 0) | "\(.alert // .name) [\(.alertRef)]\n\(.otherinfo // "")"' "$report"
+          done
       - name: Logs on failure
         if: failure()
         run: $COMPOSE logs --no-color core media report web nginx

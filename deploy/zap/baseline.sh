@@ -16,6 +16,6 @@ for target in https://nginx/login https://nginx/api/v1/.well-known/jwks.json; do
   name="$(echo "$target" | sed 's|https://nginx/||; s|[^a-z0-9]|-|g')"
   printf '\n== ZAP baseline: %s\n' "$target"
   docker run --rm --network inspecto-dev_services -u root -v "$wrk:/zap/wrk:rw" zaproxy/zap-stable:2.17.0 \
-    zap-baseline.py -t "$target" -m 2 -c rules.tsv -r "$name.html" -w "$name.md" || status=$?
+    zap-baseline.py -t "$target" -m 2 -c rules.tsv -r "$name.html" -w "$name.md" -J "$name.json" || status=$?
 done
 exit "$status"
