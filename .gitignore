@@ -7,3 +7,5 @@ docs/architecture/out/*.html
 deploy/backups/
 deploy/backup.key
 deploy/zap/out/
+research/experiment/local/
+research/experiment/__pycache__/
