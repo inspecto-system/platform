@@ -49,6 +49,9 @@ jobs:
         run: |
           cp platform/deploy/.env.example platform/deploy/.env
           $COMPOSE up -d --build --wait --wait-timeout 600
+      # Run the browser before nginx.sh saturates the login limiter for its client IP.
+      - name: Web inspection scenario
+        run: sh platform/deploy/e2e/web.sh
       - name: CP2 scenario
         run: sh platform/deploy/e2e/run.sh
       # T-506: passive scan of the web app and the API through nginx; accepted alerts are in deploy/zap/rules.tsv.
