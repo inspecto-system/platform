@@ -33,7 +33,7 @@ docker compose -f deploy/compose.dev.yaml --env-file deploy/.env up -d --wait
 
 Остановка: `docker compose -f deploy/compose.dev.yaml --env-file deploy/.env down` (добавьте `-v`, чтобы удалить данные).
 
-### Android по Wi‑Fi
+### Android по Wi-Fi
 
 Поднимите обычный локальный стенд с профилем `apps`. Компьютер и телефон подключите к одной доверенной локальной сети. Укажите адрес компьютера в этой сети. Пример для PowerShell из корня `platform`:
 
