@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Inspecto core-service API
-  version: 0.7.0
+  version: 0.8.0
   description: |
     Authentication, users, properties, rooms, dictionaries, inspections, checklists,
     defects, observations, comparison, statistics, ML suggestions and preliminary repair estimates.
@@ -1210,6 +1210,49 @@ paths:
         '409':
           $ref: 'common.yaml#/components/responses/Conflict'
 
+  /observations/{observationId}/photos/{photoId}/training-label:
+    parameters:
+      - $ref: '#/components/parameters/ObservationId'
+      - $ref: '#/components/parameters/PhotoId'
+    put:
+      tags: [defects]
+      operationId: confirmPhotoTrainingLabel
+      summary: Confirm the category of an attached photo for local model training
+      description: |
+        This is a separate, explicit opt-in for the attached photo. It is available even when
+        no ML suggestion was shown and for photos of completed inspections. The supplied category
+        must match the current defect category. A later category change requires a new confirmation.
+        Repeating a confirmation for the same category has the same effect as confirming once.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmPhotoTrainingLabelRequest'
+      responses:
+        '204':
+          description: The photo category was confirmed for local training.
+        '400':
+          $ref: 'common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: 'common.yaml#/components/responses/Unauthorized'
+        '404':
+          $ref: 'common.yaml#/components/responses/NotFound'
+    delete:
+      tags: [defects]
+      operationId: revokePhotoTrainingLabel
+      summary: Withdraw approval to use the attached photo for local training
+      description: |
+        Removes the approval for future training. The photo remains attached to the observation.
+        Repeating the request for the same attached photo is safe.
+      responses:
+        '204':
+          description: The photo has no approval for local training.
+        '401':
+          $ref: 'common.yaml#/components/responses/Unauthorized'
+        '404':
+          $ref: 'common.yaml#/components/responses/NotFound'
+
   /inspections/compare:
     get:
       tags: [comparison]
@@ -2185,6 +2228,17 @@ components:
           type: [string, 'null']
         sortOrder:
           type: integer
+        trainingCategoryId:
+          description: Category last explicitly confirmed for training. Omitted without confirmation.
+          $ref: 'common.yaml#/components/schemas/Uuid'
+    ConfirmPhotoTrainingLabelRequest:
+      type: object
+      required: [categoryId]
+      properties:
+        categoryId:
+          description: The current category of the defect, confirmed by the user for this photo.
+          $ref: 'common.yaml#/components/schemas/Uuid'
+      additionalProperties: false
     AttachPhotoRequest:
       type: object
       required: [photoId]
