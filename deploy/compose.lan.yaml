@@ -1,0 +1,11 @@
+services:
+  nginx-lan:
+    extends:
+      file: compose.dev.yaml
+      service: nginx
+    environment:
+      NGINX_HTTPS_PORT: ${INSPECTO_LAN_PORT:-9443}
+    ports: !override
+      - "${INSPECTO_LAN_IP:?set the private address of the PC}:${INSPECTO_LAN_PORT:-9443}:443"
+    volumes:
+      - ./lan-local/${INSPECTO_LAN_IP:?set the private address of the PC}/tls:/etc/nginx/certs:ro
