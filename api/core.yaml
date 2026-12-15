@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Inspecto core-service API
-  version: 0.8.0
+  version: 0.9.0
   description: |
     Authentication, users, properties, rooms, dictionaries, inspections, checklists,
     defects, observations, comparison, statistics, ML suggestions and preliminary repair estimates.
@@ -1306,7 +1306,9 @@ paths:
       tags: [suggestions]
       operationId: suggestCategories
       summary: Suggest defect categories for a photo
-      description: Returns an empty list (not an error) when ml-service is unavailable or not confident.
+      description: |
+        Returns an empty list when ml-service is unavailable or not confident.
+        When provided, the inspected element group is forwarded as context for classification.
       requestBody:
         required: true
         content:
@@ -2601,6 +2603,9 @@ components:
       properties:
         photoId:
           $ref: 'common.yaml#/components/schemas/Uuid'
+        elementGroup:
+          $ref: 'common.yaml#/components/schemas/ElementGroup'
+          description: The element explicitly selected for this photo. Omit when the element is unknown.
       additionalProperties: false
     SuggestionItem:
       type: object
