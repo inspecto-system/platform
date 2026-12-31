@@ -1150,6 +1150,42 @@ paths:
         '409':
           $ref: 'common.yaml#/components/responses/Conflict'
 
+  /observations/{observationId}/repair-plan:
+    parameters:
+      - $ref: '#/components/parameters/ObservationId'
+    put:
+      tags: [defects]
+      operationId: confirmObservationRepairPlan
+      summary: Confirm a repair plan for an inspection observation
+      description: |
+        Replaces the confirmed plan for an open observation in an editable inspection and updates
+        the observation version. The observation severity remains the source of the reported severity.
+        When measurements are included, the server calculates and stores a snapshot of the estimate,
+        including partial estimates. The request city must match the property city using the price
+        catalog's city comparison. When measurements are omitted, any previous estimate for the plan
+        is cleared. Completed reports use the saved prices and calculation date.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmObservationRepairPlanRequest'
+      responses:
+        '200':
+          description: The updated observation with its confirmed repair plan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Observation'
+        '400':
+          $ref: 'common.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: 'common.yaml#/components/responses/Unauthorized'
+        '404':
+          $ref: 'common.yaml#/components/responses/NotFound'
+        '409':
+          $ref: 'common.yaml#/components/responses/Conflict'
+
   /observations/{observationId}/photos:
     parameters:
       - $ref: '#/components/parameters/ObservationId'
@@ -2176,6 +2212,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ObservationPhoto'
+        repairPlan:
+          $ref: '#/components/schemas/ObservationRepairPlan'
+          description: Omitted until an inspector confirms a repair plan for this observation.
         createdAt:
           $ref: 'common.yaml#/components/schemas/Timestamp'
         version:
@@ -2419,6 +2458,55 @@ components:
                 type: integer
 
     # ---------- Repair estimates ----------
+    RepairPlanDetails:
+      type: object
+      required: [work, materials]
+      properties:
+        severityReason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          description: Inspector's confirmed reason for the observation severity, when available.
+        work:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            type: string
+            minLength: 1
+            maxLength: 300
+        materials:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            minLength: 1
+            maxLength: 300
+      additionalProperties: false
+    ConfirmObservationRepairPlanRequest:
+      type: object
+      required: [version, details]
+      properties:
+        version:
+          $ref: 'common.yaml#/components/schemas/Version'
+        details:
+          $ref: '#/components/schemas/RepairPlanDetails'
+        estimateRequest:
+          $ref: '#/components/schemas/RepairEstimateRequest'
+          description: Confirmed measurements for the optional, server-calculated estimate.
+      additionalProperties: false
+    ObservationRepairPlan:
+      type: object
+      required: [details, confirmedAt]
+      properties:
+        details:
+          $ref: '#/components/schemas/RepairPlanDetails'
+        confirmedAt:
+          $ref: 'common.yaml#/components/schemas/Timestamp'
+        estimate:
+          $ref: '#/components/schemas/RepairEstimate'
+          description: Saved estimate snapshot. Omitted if the inspector confirmed only the repair plan.
+
     RepairEstimateRequest:
       oneOf:
         - $ref: '#/components/schemas/PlasterRepairEstimateRequest'
