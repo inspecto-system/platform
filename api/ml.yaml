@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Inspecto ml-service API
-  version: 0.5.0
+  version: 0.6.0
   description: |
     Defect category classification of a photo (ADR-016). Internal only: called by core-service
     with a service token; never exposed through nginx.
@@ -77,6 +77,9 @@ components:
       properties:
         photoId:
           $ref: 'common.yaml#/components/schemas/Uuid'
+        elementGroup:
+          $ref: 'common.yaml#/components/schemas/ElementGroup'
+          description: Optional user-selected element to consider together with visible evidence.
       additionalProperties: false
     Prediction:
       type: object

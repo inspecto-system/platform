@@ -9,3 +9,4 @@ deploy/backup.key
 deploy/zap/out/
 research/experiment/local/
 research/experiment/__pycache__/
+deploy/lan-local/
