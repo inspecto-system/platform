@@ -33,6 +33,24 @@ docker compose -f deploy/compose.dev.yaml --env-file deploy/.env up -d --wait
 
 Остановка: `docker compose -f deploy/compose.dev.yaml --env-file deploy/.env down` (добавьте `-v`, чтобы удалить данные).
 
+### Android по Wi-Fi
+
+Поднимите обычный локальный стенд с профилем `apps`. Компьютер и телефон подключите к одной доверенной локальной сети. Укажите адрес компьютера в этой сети. Пример для PowerShell из корня `platform`:
+
+```powershell
+$env:INSPECTO_LAN_IP = '192.168.1.65'
+./deploy/New-InspectoLanCertificate.ps1 -Address $env:INSPECTO_LAN_IP -OpenSsl 'C:/Program Files/Git/usr/bin/openssl.exe'
+docker compose -f deploy/compose.dev.yaml -f deploy/compose.lan.yaml --env-file deploy/.env --profile apps up -d --wait --no-deps nginx-lan
+```
+
+Отдельный nginx слушает HTTPS на указанном IP и порту `9443`. Чтобы выбрать другой порт, задайте `INSPECTO_LAN_PORT` и используйте его в адресе Android-сборки. Остальные сервисы доступны по прежним адресам. Каталог `deploy/lan-local/` локальный. Для APK используются только открытый сертификат и настройки доверия, созданные в `android-res/`.
+
+Параметры сборки см. в [Android README](https://github.com/inspecto-system/android#установка-на-телефон-по-wi-fi). Если изменится IP компьютера, создайте сертификат и APK для нового адреса. Для отключения входа используйте:
+
+```powershell
+docker compose -f deploy/compose.dev.yaml -f deploy/compose.lan.yaml --env-file deploy/.env --profile apps stop nginx-lan
+```
+
 ### Подключение к базе
 
 ```bash
