@@ -14,9 +14,10 @@ if [ -n "${E2E_WEB_NODE_MODULES:-}" ]; then
   set -- "$@" --mount "type=volume,source=$E2E_WEB_NODE_MODULES,target=/cache/node_modules,readonly"
 fi
 
+# Match @playwright/test in web/package-lock.json so Chromium's revision matches the runner.
 docker run --rm --init --network inspecto-dev_services \
   -e CI=1 -e E2E_LIVE=1 -e E2E_BASE_URL=https://nginx "$@" \
-  mcr.microsoft.com/playwright:v1.65.0-noble sh -ec '
+  mcr.microsoft.com/playwright:v1.65.2-noble sh -ec '
     mkdir /tmp/web-e2e
     cp /source/package.json /source/package-lock.json /source/playwright.config.ts /source/tsconfig.json /tmp/web-e2e/
     cp -R /source/e2e /tmp/web-e2e/e2e
