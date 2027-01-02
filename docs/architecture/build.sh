@@ -22,8 +22,8 @@ echo "2/3 Building HTML"
 pandoc INSPECTO_SYSTEM_ARCHITECTURE.md \
   --from markdown+pipe_tables+header_attributes \
   --to html5 --standalone --embed-resources \
-  --toc --toc-depth=2 --number-sections \
-  --metadata lang=ru \
+  --toc --toc-depth=2 --number-sections --shift-heading-level-by=-1 \
+  --metadata lang=ru --metadata toc-title="Содержание" \
   --css style.css --include-before-body title.html \
   --variable pagetitle="Inspecto — архитектура" \
   --template template.html \
